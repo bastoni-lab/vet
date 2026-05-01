@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Veterinário Pro - Dra. Aline Squilasse</title>
+    <style>
+        :root {
+            --primary-color: #4a5d4e; 
+            --accent-color: #bfa37e;
+            --bg-color: #f4f4f4;
+        }
+
+        @page { size: A4; margin: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* MENU E INTERFACE */
+        .no-print {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #34495e;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active { background: var(--accent-color); color: #fff; }
+
+        .admin-section {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            color: #333;
+        }
+
+        /* FOLHA A4 */
+        .page {
+            width: 210mm;
+            height: 296mm;
+            padding: 15mm 20mm;
+            margin: 20px auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            box-sizing: border-box;
+            position: relative;
+            display: none;
+            flex-direction: column;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+
+        /* CABEÇALHO */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .logo-container { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .logo-img { height: 120px; width: auto; }
+        .logo-label { color: var(--primary-color); font-weight: bold; font-size: 13px; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px;}
+
+        .clinic-info { text-align: right; color: var(--primary-color); }
+        .clinic-info h1 { margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* CAMPOS */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+        .field { display: flex; flex-direction: column; border-bottom: 1px solid #ddd; }
+        .field.full-width { grid-column: span 3; }
+        .field label { font-size: 9px; font-weight: bold; color: var(--accent-color); text-transform: uppercase; }
+        .field input { border: none; padding: 4px 0; font-size: 14px; background: transparent; font-family: inherit; }
+
+        .prescription-area { flex-grow: 1; margin-top: 10px; }
+        textarea { width: 100%; height: 95%; border: none; resize: none; font-size: 16px; background: transparent; line-height: 1.8; font-family: inherit; color: #2c3e50; }
+
+        .footer { text-align: center; padding-top: 20px; border-top: 1px solid #eee; color: var(--primary-color); font-size: 12px; }
+        .signature-line { border-top: 1px solid var(--primary-color); width: 250px; margin: 0 auto 5px; }
+
+        /* TABELAS */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }
+        th, td { border: 1px solid #eee; padding: 10px; text-align: left; vertical-align: top; }
+        th { background: #f9f9f9; color: var(--primary-color); }
+        .btn-del { background: #ff7675; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+        .btn-use { background: #55efc4; color: #2d3436; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* FORMULÁRIO DE CADASTRO */
+        .grid-cadastro {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #fdfdfd;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        .grid-cadastro input, .grid-cadastro textarea { padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; }
+        .input-wide { grid-column: span 2; }
+        .input-full { grid-column: span 4; }
+        
+        .anamnese-box { grid-column: span 4; min-height: 80px; resize: vertical; }
+
+        @media print {
+            body { background: white; }
+            .no-print, .admin-section { display: none !important; }
+            .page { display: flex !important; margin: 0; box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <h2 style="margin: 0 0 15px 0;">🐾 Dra. Aline Squilasse - Gestão Clínica</h2>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('cadastro')">👥 Pacientes e Tutores</button>
+        <button class="tab-btn" id="btn-tab-rec" onclick="showTab('receituario')">📝 Receituário</button>
+        <button class="tab-btn" onclick="showTab('historico')">📚 Histórico de Receitas</button>
+    </div>
+    <button onclick="salvarEImprimir()" style="padding: 12px 35px; background: #27ae60; color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 15px;">🖨️ SALVAR E IMPRIMIR RECEITA</button>
+</div>
+
+<div id="tab-cadastro" class="admin-section">
+    <h3>📋 Ficha Cadastral e Anamnese</h3>
+    <div class="grid-cadastro">
+        <input type="text" id="cad-tutor" class="input-wide" placeholder="Nome do Tutor">
+        <input type="text" id="cad-cpf" placeholder="CPF do Tutor">
+        <input type="text" id="cad-tel" placeholder="Telefone de Contato">
+        <input type="text" id="cad-pet" class="input-wide" placeholder="Nome do Animal / Espécie">
+        <input type="text" id="cad-idade" placeholder="Idade do Animal">
+        <input type="text" id="cad-peso" placeholder="Peso (kg)">
+        <input type="text" id="cad-end" class="input-full" placeholder="Endereço Completo">
+        <textarea id="cad-anamnese" class="anamnese-box" placeholder="Anamnese: Descreva aqui o histórico clínico, queixas principais e observações gerais do animal..."></textarea>
+        <button onclick="salvarPaciente()" style="grid-column: span 4; background: var(--primary-color); color: white; border: none; padding: 12px; cursor: pointer; border-radius: 5px; font-weight: bold; font-size: 16px;">💾 SALVAR PACIENTE NA BASE DE DADOS</button>
+    </div>
+
+    <h3 style="margin-top: 30px;">🔍 Pacientes Cadastrados</h3>
+    <div style="overflow-x: auto;">
+        <table id="tabela-pacientes">
+            <thead>
+                <tr>
+                    <th>Tutor / Animal</th>
+                    <th>Endereço / Contato</th>
+                    <th>Anamnese Atual</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="tab-historico" class="admin-section" style="display: none;">
+    <h3>📚 Histórico de Receitas Emitidas</h3>
+    <table id="tabela-historico">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Paciente</th>
+                <th>Prescrição Efetuada</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<div id="tab-receituario" class="page">
+    <img src="Logo AS.jpeg" class="watermark" alt="Marca d'água">
+    <div class="content">
+        <div class="header">
+            <div class="logo-container">
+                <img src="Logo AS.jpeg" class="logo-img" alt="Logo">
+                <span class="logo-label">Médica Veterinária</span>
+            </div>
+            <div class="clinic-info">
+                <h1 contenteditable="true">Dra. Aline Squilasse</h1>
+                <p contenteditable="true" style="font-size: 14px; margin: 5px 0;">CRMV-SP 37323</p>
+                <p contenteditable="true" style="font-size: 13px; margin: 0;">📞 (19) 99375-4844 | ✉️ squilasse.vet@gmail.com</p>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="field">
+                <label>Tutor / CPF</label>
+                <input type="text" id="rec-tutor">
+            </div>
+            <div class="field">
+                <label>Data</label>
+                <input type="text" id="rec-data">
+            </div>
+            <div class="field">
+                <label>Contato</label>
+                <input type="text" id="rec-tel">
+            </div>
+            <div class="field">
+                <label>Paciente / Espécie</label>
+                <input type="text" id="rec-pet">
+            </div>
+            <div class="field">
+                <label>Idade do Animal</label>
+                <input type="text" id="rec-idade">
+            </div>
+            <div class="field">
+                <label>Peso Corporal</label>
+                <input type="text" id="rec-peso">
+            </div>
+            <div class="field full-width">
+                <label>Endereço do Tutor</label>
+                <input type="text" id="rec-end">
+            </div>
+        </div>
+
+        <div class="prescription-area">
+            <h2 style="font-size: 16px; color: var(--primary-color); border-bottom: 1px solid var(--accent-color); display: inline-block; margin-bottom: 10px; font-weight: bold;">PRESCRIÇÃO</h2>
+            <textarea id="rec-texto" placeholder="Descreva aqui o tratamento..."></textarea>
+        </div>
+
+        <div class="footer">
+            <div class="signature-line"></div>
+            <p><strong>Assinatura e Carimbo</strong></p>
+            <p contenteditable="true" style="opacity: 0.8;">Atendimento Domiciliar | Serra Negra - SP</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let pacientes = JSON.parse(localStorage.getItem('pacientes_vet_v3')) || [];
+    let historico = JSON.parse(localStorage.getItem('historico_vet_v3')) || [];
+
+    function showTab(tab) {
+        document.getElementById('tab-cadastro').style.display = tab === 'cadastro' ? 'block' : 'none';
+        document.getElementById('tab-receituario').style.display = tab === 'receituario' ? 'flex' : 'none';
+        document.getElementById('tab-historico').style.display = tab === 'historico' ? 'block' : 'none';
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        if(event && event.currentTarget) event.currentTarget.classList.add('active');
+    }
+
+    function salvarPaciente() {
+        const tutor = document.getElementById('cad-tutor').value;
+        const cpf = document.getElementById('cad-cpf').value;
+        const tel = document.getElementById('cad-tel').value;
+        const pet = document.getElementById('cad-pet').value;
+        const idade = document.getElementById('cad-idade').value;
+        const peso = document.getElementById('cad-peso').value;
+        const end = document.getElementById('cad-end').value;
+        const anamnese = document.getElementById('cad-anamnese').value;
+
+        if(!tutor || !pet) return alert("Nome do Tutor e do Animal são obrigatórios.");
+        
+        pacientes.push({ tutor, cpf, tel, pet, idade, peso, end, anamnese });
+        localStorage.setItem('pacientes_vet_v3', JSON.stringify(pacientes));
+        atualizarTabelas();
+        
+        // Limpar campos
+        document.querySelectorAll('.grid-cadastro input, .grid-cadastro textarea').forEach(i => i.value = '');
+        alert("Paciente e Anamnese salvos!");
+    }
+
+    function usarNoReceituario(index) {
+        const p = pacientes[index];
+        document.getElementById('rec-tutor').value = `${p.tutor} - CPF: ${p.cpf}`;
+        document.getElementById('rec-tel').value = p.tel;
+        document.getElementById('rec-pet').value = p.pet;
+        document.getElementById('rec-idade').value = p.idade;
+        document.getElementById('rec-peso').value = p.peso;
+        document.getElementById('rec-end').value = p.end;
+        document.getElementById('rec-data').value = new Date().toLocaleDateString('pt-BR');
+        document.getElementById('rec-texto').value = '';
+        
+        showTab('receituario');
+        document.getElementById('btn-tab-rec').classList.add('active');
+    }
+
+    function salvarEImprimir() {
+        const texto = document.getElementById('rec-texto').value;
+        const pet = document.getElementById('rec-pet').value;
+        const data = document.getElementById('rec-data').value;
+
+        if(pet && texto) {
+            if(confirm("Deseja salvar esta receita no histórico?")) {
+                historico.unshift({ data, pet, texto });
+                localStorage.setItem('historico_vet_v3', JSON.stringify(historico));
+                atualizarTabelas();
+            }
+        }
+        window.print();
+    }
+
+    function excluirItem(index, tipo) {
+        if(confirm("Excluir permanentemente?")) {
+            if(tipo === 'paciente') {
+                pacientes.splice(index, 1);
+                localStorage.setItem('pacientes_vet_v3', JSON.stringify(pacientes));
+            } else {
+                historico.splice(index, 1);
+                localStorage.setItem('historico_vet_v3', JSON.stringify(historico));
+            }
+            atualizarTabelas();
+        }
+    }
+
+    function atualizarTabelas() {
+        const pBody = document.querySelector('#tabela-pacientes tbody');
+        pBody.innerHTML = pacientes.map((p, i) => `
+            <tr>
+                <td><strong>Tutor:</strong> ${p.tutor}<br><strong>Pet:</strong> ${p.pet} (${p.idade})</td>
+                <td><small>${p.end}<br>Tel: ${p.tel}</small></td>
+                <td><div style="font-size:11px; max-height:60px; overflow-y:auto; color:#555;">${p.anamnese || '---'}</div></td>
+                <td>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-use" onclick="usarNoReceituario(${i})">📝 Receitar</button>
+                        <button class="btn-del" onclick="excluirItem(${i}, 'paciente')">🗑️</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+
+        const hBody = document.querySelector('#tabela-historico tbody');
+        hBody.innerHTML = historico.map((h, i) => `
+            <tr>
+                <td>${h.data}</td>
+                <td><strong>${h.pet}</strong></td>
+                <td><div style="font-size:11px; color:#666; white-space:pre-wrap;">${h.texto}</div></td>
+                <td><button class="btn-del" onclick="excluirItem(${i}, 'historico')">🗑️</button></td>
+            </tr>
+        `).join('');
+    }
+
+    atualizarTabelas();
+    document.getElementById('rec-data').value = new Date().toLocaleDateString('pt-BR');
+</script>
+
+</body>
+</html>
